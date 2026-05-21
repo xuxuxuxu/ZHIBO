@@ -1,0 +1,15 @@
+{
+  "password": "admin123",
+  "default_video": "http://xray.nmslb.com/hls-guide/guide.m3u8"
+  "videos": [
+    {
+      "id": "65678475-c467-432f-ae28-6e8407435500",
+      "name": "sale-199",
+      "url": "http://xray.nmslb.com/hls/sale-199.m3u8",
+      "start_time": "2026-05-20T11:40",
+      "duration": 1860
+    }
+  ],
+  "users": [],
+  "interactions": []
+}

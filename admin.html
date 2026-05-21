@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理后台</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f0f2f5; color: #333; min-height: 100vh; }
+
+/* Header */
+.header { background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+.header-title { font-size: 18px; font-weight: 600; color: #1890ff; }
+.header-user { font-size: 14px; color: #666; }
+.logout-btn { background: none; border: 1px solid #d9d9d9; color: #666; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; margin-left: 12px; transition: all 0.2s; }
+.logout-btn:hover { color: #ff4d4f; border-color: #ff4d4f; }
+
+/* Login */
+.login-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+.login-card { background: #fff; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); padding: 40px 36px; width: 360px; max-width: 90vw; }
+.login-card h2 { text-align: center; margin-bottom: 28px; color: #1890ff; font-size: 22px; }
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-size: 14px; color: #333; margin-bottom: 6px; font-weight: 500; }
+.form-input { width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; transition: border-color 0.2s; outline: none; }
+.form-input:focus { border-color: #1890ff; box-shadow: 0 0 0 2px rgba(24,144,255,0.15); }
+
+/* Buttons */
+.btn { padding: 8px 20px; border-radius: 4px; font-size: 14px; cursor: pointer; border: 1px solid transparent; transition: all 0.2s; outline: none; }
+.btn-primary { background: #1890ff; color: #fff; border-color: #1890ff; }
+.btn-primary:hover { background: #40a9ff; border-color: #40a9ff; }
+.btn-danger { background: #ff4d4f; color: #fff; border-color: #ff4d4f; }
+.btn-danger:hover { background: #ff7875; border-color: #ff7875; }
+.btn-link { background: none; border: none; color: #1890ff; padding: 4px 8px; font-size: 13px; }
+.btn-link:hover { color: #40a9ff; }
+.btn-link.danger { color: #ff4d4f; }
+.btn-link.danger:hover { color: #ff7875; }
+.btn-block { display: block; width: 100%; padding: 10px; font-size: 15px; }
+.btn-sm { padding: 4px 12px; font-size: 13px; }
+.btn-outline { background: #fff; color: #1890ff; border-color: #1890ff; }
+.btn-outline:hover { background: #f0f8ff; }
+
+/* Main Content */
+.main { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+
+/* Card */
+.card { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); padding: 24px; margin-bottom: 20px; }
+.card-title { font-size: 16px; font-weight: 600; color: #333; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #f0f0f0; }
+
+/* Default Video */
+.default-video-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.default-video-row .form-input { flex: 1; min-width: 200px; }
+.default-video-current { font-size: 13px; color: #999; margin-bottom: 12px; word-break: break-all; }
+.default-video-current span { color: #333; }
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+thead th { background: #fafafa; padding: 12px 10px; text-align: left; font-weight: 600; color: #555; border-bottom: 1px solid #f0f0f0; white-space: nowrap; }
+tbody td { padding: 10px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+tbody tr:nth-child(even) { background: #fafafa; }
+tbody tr:hover { background: #f0f8ff; }
+.td-url { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-actions { white-space: nowrap; }
+.edit-input { width: 100%; padding: 4px 8px; border: 1px solid #1890ff; border-radius: 3px; font-size: 13px; outline: none; }
+.edit-input:focus { box-shadow: 0 0 0 2px rgba(24,144,255,0.15); }
+
+/* Add Form */
+.add-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.add-form .form-group.full { grid-column: 1 / -1; }
+.add-form-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+@media (max-width: 600px) { .add-form { grid-template-columns: 1fr; } }
+
+/* Toast */
+.toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); padding: 10px 24px; border-radius: 4px; font-size: 14px; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.toast.show { opacity: 1; }
+.toast.success { background: #f6ffed; color: #52c41a; border: 1px solid #b7eb8f; }
+.toast.error { background: #fff2f0; color: #ff4d4f; border: 1px solid #ffccc7; }
+
+/* Empty state */
+.empty { text-align: center; padding: 32px; color: #bbb; font-size: 14px; }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .main { margin: 12px auto; }
+  .card { padding: 16px; }
+  .default-video-row { flex-direction: column; align-items: stretch; }
+  table { font-size: 13px; }
+  thead th, tbody td { padding: 8px 6px; }
+}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+const API_BASE = location.port === '9090' ? 'http://localhost:5000' : '';
+const API = {
+  login: API_BASE + '/api/login',
+  defaultVideo: API_BASE + '/api/default_video',
+  videos: API_BASE + '/api/videos',
+  users: API_BASE + '/api/users',
+  interactions: API_BASE + '/api/interactions',
+};
+
+function getToken() { return sessionStorage.getItem('token'); }
+function setToken(t) { sessionStorage.setItem('token', t); }
+function clearToken() { sessionStorage.removeItem('token'); }
+
+function isLoggedIn() { return !!getToken(); }
+
+function showToast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast ' + type + ' show';
+  setTimeout(() => { el.className = 'toast ' + type; }, 2500);
+}
+
+async function request(url, options = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  const token = getToken();
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const resp = await fetch(url, { ...options, headers: { ...headers, ...options.headers } });
+  const data = await resp.json();
+  if (!resp.ok) {
+    if (resp.status === 401) { clearToken(); render(); showToast('登录已过期，请重新登录', 'error'); }
+    throw new Error(data.message || data.error || '请求失败');
+  }
+  return data;
+}
+
+// --- State ---
+let defaultVideoUrl = '';
+let videos = [];
+let users = [];
+let interactions = [];
+let editingId = null;
+let interactionEditingId = null;
+let activeTab = 'videos';
+
+// --- Login ---
+async function handleLogin(e) {
+  e.preventDefault();
+  const pwd = document.getElementById('login-pwd').value;
+  if (!pwd) return showToast('请输入密码', 'error');
+  try {
+    const data = await request(API.login, { method: 'POST', body: JSON.stringify({ password: pwd }) });
+    setToken(data.token);
+    render();
+    loadAll();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+function handleLogout() {
+  clearToken();
+  editingId = null;
+  render();
+}
+
+// --- Data Loading ---
+async function loadDefaultVideo() {
+  try {
+    const data = await request(API.defaultVideo);
+    defaultVideoUrl = data.url || data.default_video || '';
+  } catch { defaultVideoUrl = ''; }
+  renderPanel();
+}
+
+async function loadVideos() {
+  try {
+    const data = await request(API.videos);
+    videos = Array.isArray(data) ? data : (data.videos || []);
+  } catch { videos = []; }
+  renderPanel();
+}
+
+function loadAll() { loadDefaultVideo(); loadVideos(); loadUsers(); loadInteractions(); }
+
+async function loadUsers() {
+  try {
+    const data = await request(API.users);
+    users = Array.isArray(data) ? data : [];
+  } catch { users = []; }
+  renderPanel();
+}
+
+async function loadInteractions() {
+  try {
+    const data = await request(API.interactions);
+    interactions = Array.isArray(data) ? data : [];
+  } catch { interactions = []; }
+  renderPanel();
+}
+
+// --- Default Video ---
+async function saveDefaultVideo() {
+  const input = document.getElementById('default-video-input');
+  const url = input.value.trim();
+  try {
+    await request(API.defaultVideo, { method: 'PUT', body: JSON.stringify({ url }) });
+    defaultVideoUrl = url;
+    showToast('默认视频已保存', 'success');
+    renderPanel();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+// --- Videos CRUD ---
+async function addVideo(e) {
+  e.preventDefault();
+  const name = document.getElementById('add-name').value.trim();
+  const url = document.getElementById('add-url').value.trim();
+  const start_time = document.getElementById('add-start').value;
+  const duration_min = document.getElementById('add-duration').value;
+  if (!name || !url || !start_time || !duration_min) return showToast('请填写完整信息', 'error');
+  try {
+    await request(API.videos, {
+      method: 'POST',
+      body: JSON.stringify({ name, url, start_time, duration: Number(duration_min) * 60 })
+    });
+    showToast('视频已添加', 'success');
+    e.target.reset();
+    loadVideos();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function deleteVideo(id) {
+  if (!confirm('确定删除该视频吗？')) return;
+  try {
+    await request(API.videos + '/' + id, { method: 'DELETE' });
+    showToast('已删除', 'success');
+    loadVideos();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+function startEdit(id) { editingId = id; renderPanel(); }
+
+function cancelEdit() { editingId = null; renderPanel(); }
+
+async function saveEdit(id) {
+  const name = document.getElementById('edit-name').value.trim();
+  const url = document.getElementById('edit-url').value.trim();
+  const start_time = document.getElementById('edit-start').value;
+  const duration_min = document.getElementById('edit-duration').value;
+  if (!name || !url || !start_time || !duration_min) return showToast('请填写完整信息', 'error');
+  try {
+    await request(API.videos + '/' + id, {
+      method: 'PUT',
+      body: JSON.stringify({ name, url, start_time, duration: Number(duration_min) * 60 })
+    });
+    editingId = null;
+    showToast('已保存', 'success');
+    loadVideos();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+// --- Interactions CRUD ---
+async function addInteraction(e) {
+  e.preventDefault();
+  const video_id = document.getElementById('add-video-id').value || null;
+  const trigger_time = Number(document.getElementById('add-trigger-time').value);
+  const duration = Number(document.getElementById('add-duration').value);
+  const keywordsRaw = document.getElementById('add-keywords').value.trim();
+  const mode = document.getElementById('add-mode').value;
+  const frequency = Number(document.getElementById('add-frequency').value);
+  if (isNaN(trigger_time) || isNaN(duration) || !keywordsRaw || isNaN(frequency)) return showToast('请填写完整信息', 'error');
+  const keywords = keywordsRaw.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  try {
+    await request(API.interactions, {
+      method: 'POST',
+      body: JSON.stringify({ video_id, trigger_time, duration, keywords, mode, frequency })
+    });
+    showToast('互动已添加', 'success');
+    e.target.reset();
+    loadInteractions();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function deleteInteraction(id) {
+  if (!confirm('确定删除该互动配置吗？')) return;
+  try {
+    await request(API.interactions + '/' + id, { method: 'DELETE' });
+    showToast('已删除', 'success');
+    loadInteractions();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+function startInteractionEdit(id) { interactionEditingId = id; renderPanel(); }
+function cancelInteractionEdit() { interactionEditingId = null; renderPanel(); }
+
+async function saveInteractionEdit(id) {
+  const video_id = document.getElementById('edit-video-id').value || null;
+  const trigger_time = Number(document.getElementById('edit-trigger-time').value);
+  const duration = Number(document.getElementById('edit-duration').value);
+  const keywordsRaw = document.getElementById('edit-keywords').value.trim();
+  const mode = document.getElementById('edit-mode').value;
+  const frequency = Number(document.getElementById('edit-frequency').value);
+  if (isNaN(trigger_time) || isNaN(duration) || !keywordsRaw || isNaN(frequency)) return showToast('请填写完整信息', 'error');
+  const keywords = keywordsRaw.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  try {
+    await request(API.interactions + '/' + id, {
+      method: 'PUT',
+      body: JSON.stringify({ video_id, trigger_time, duration, keywords, mode, frequency })
+    });
+    interactionEditingId = null;
+    showToast('已保存', 'success');
+    loadInteractions();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+// --- Format helpers ---
+function formatDuration(seconds) {
+  if (!seconds && seconds !== 0) return '-';
+  return (Number(seconds) / 60).toFixed(0);
+}
+
+function formatDatetime(dt) {
+  if (!dt) return '-';
+  return dt.replace('T', ' ');
+}
+
+function toDatetimeLocal(dt) {
+  if (!dt) return '';
+  return dt.replace(' ', 'T');
+}
+
+// --- Render ---
+function render() {
+  const app = document.getElementById('app');
+  if (!isLoggedIn()) {
+    app.innerHTML = renderLogin();
+    document.getElementById('login-form').addEventListener('submit', handleLogin);
+  } else {
+    app.innerHTML = renderHeader() + '<div class="main">' + renderPanelContent() + '</div>';
+    document.querySelector('.logout-btn').addEventListener('click', handleLogout);
+    bindPanelEvents();
+  }
+}
+
+function renderLogin() {
+  return `
+    <div class="login-wrap">
+      <div class="login-card">
+        <h2>管理后台</h2>
+        <form id="login-form">
+          <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="login-pwd" class="form-input" placeholder="请输入管理密码" autofocus>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">登 录</button>
+        </form>
+      </div>
+    </div>`;
+}
+
+function renderHeader() {
+  return `
+    <div class="header">
+      <div class="header-title">管理后台</div>
+      <div class="header-user">管理员<button class="logout-btn">退出</button></div>
+    </div>`;
+}
+
+function renderTabs() {
+  return `
+    <div style="display:flex;gap:0;margin-bottom:20px;border-bottom:2px solid #f0f0f0;">
+      <button class="tab-btn ${activeTab === 'videos' ? 'active' : ''}" data-tab="videos" style="padding:10px 24px;border:none;background:none;font-size:15px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:${activeTab === 'videos' ? '#1890ff' : '#666'};font-weight:${activeTab === 'videos' ? '600' : '400'};border-bottom-color:${activeTab === 'videos' ? '#1890ff' : 'transparent'};transition:all 0.2s;">视频管理</button>
+      <button class="tab-btn ${activeTab === 'users' ? 'active' : ''}" data-tab="users" style="padding:10px 24px;border:none;background:none;font-size:15px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:${activeTab === 'users' ? '#1890ff' : '#666'};font-weight:${activeTab === 'users' ? '600' : '400'};border-bottom-color:${activeTab === 'users' ? '#1890ff' : 'transparent'};transition:all 0.2s;">访客列表</button>
+      <button class="tab-btn ${activeTab === 'interactions' ? 'active' : ''}" data-tab="interactions" style="padding:10px 24px;border:none;background:none;font-size:15px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:${activeTab === 'interactions' ? '#1890ff' : '#666'};font-weight:${activeTab === 'interactions' ? '600' : '400'};border-bottom-color:${activeTab === 'interactions' ? '#1890ff' : 'transparent'};transition:all 0.2s;">互动管理</button>
+    </div>`;
+}
+
+function renderPanelContent() {
+  if (activeTab === 'users') {
+    return renderTabs() + renderUsersCard();
+  }
+  if (activeTab === 'interactions') {
+    return renderTabs() + renderInteractionTableCard() + renderInteractionFormCard();
+  }
+  return renderTabs() + renderDefaultVideoCard() + renderVideoTableCard() + renderAddFormCard();
+}
+
+function renderPanel() {
+  const main = document.querySelector('.main');
+  if (main) {
+    main.innerHTML = renderPanelContent();
+    bindPanelEvents();
+  }
+}
+
+function renderDefaultVideoCard() {
+  return `
+    <div class="card">
+      <div class="card-title">默认视频设置</div>
+      <div class="default-video-current">当前默认视频：<span>${defaultVideoUrl || '未设置'}</span></div>
+      <div class="default-video-row">
+        <input type="text" id="default-video-input" class="form-input" placeholder="输入视频 URL" value="${escapeHtml(defaultVideoUrl)}">
+        <button class="btn btn-primary" id="save-default-btn">保存</button>
+      </div>
+    </div>`;
+}
+
+function renderVideoTableCard() {
+  let tbody = '';
+  if (videos.length === 0) {
+    tbody = `<tr><td colspan="5" class="empty">暂无视频</td></tr>`;
+  } else {
+    tbody = videos.map(v => {
+      if (editingId === v.id) {
+        return `<tr>
+          <td><input class="edit-input" id="edit-name" value="${escapeHtml(v.name || '')}"></td>
+          <td><input class="edit-input" id="edit-url" value="${escapeHtml(v.url || '')}"></td>
+          <td><input class="edit-input" id="edit-start" type="datetime-local" value="${toDatetimeLocal(v.start_time || '')}"></td>
+          <td><input class="edit-input" id="edit-duration" type="number" min="1" value="${formatDuration(v.duration)}"></td>
+          <td class="td-actions">
+            <button class="btn-link" data-action="save-edit" data-id="${v.id}">保存</button>
+            <button class="btn-link" data-action="cancel-edit">取消</button>
+          </td>
+        </tr>`;
+      }
+      return `<tr>
+        <td>${escapeHtml(v.name || '')}</td>
+        <td class="td-url" title="${escapeHtml(v.url || '')}">${escapeHtml(v.url || '')}</td>
+        <td>${formatDatetime(v.start_time || '')}</td>
+        <td>${formatDuration(v.duration)} 分钟</td>
+        <td class="td-actions">
+          <button class="btn-link" data-action="edit" data-id="${v.id}">编辑</button>
+          <button class="btn-link danger" data-action="delete" data-id="${v.id}">删除</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+  return `
+    <div class="card">
+      <div class="card-title">视频列表</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>名称</th><th>URL</th><th>开始时间</th><th>时长</th><th>操作</th></tr></thead>
+          <tbody>${tbody}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderAddFormCard() {
+  return `
+    <div class="card">
+      <div class="card-title">添加视频</div>
+      <form id="add-form" class="add-form">
+        <div class="form-group">
+          <label>名称</label>
+          <input type="text" id="add-name" class="form-input" placeholder="视频名称" required>
+        </div>
+        <div class="form-group">
+          <label>时长（分钟）</label>
+          <input type="number" id="add-duration" class="form-input" min="1" placeholder="如 30" required>
+        </div>
+        <div class="form-group full">
+          <label>视频 URL</label>
+          <input type="text" id="add-url" class="form-input" placeholder="https://example.com/video.mp4" required>
+        </div>
+        <div class="form-group full">
+          <label>开始播放时间</label>
+          <input type="datetime-local" id="add-start" class="form-input" required>
+        </div>
+        <div class="add-form-actions">
+          <button type="submit" class="btn btn-primary">添加视频</button>
+        </div>
+      </form>
+    </div>`;
+}
+
+function renderUsersCard() {
+  let tbody = '';
+  if (users.length === 0) {
+    tbody = `<tr><td colspan="5" class="empty">暂无访客</td></tr>`;
+  } else {
+    tbody = users.map(u => {
+      return `<tr>
+        <td><img src="${escapeHtml(u.avatar || '')}" style="width:36px;height:36px;border-radius:50%;vertical-align:middle;" onerror="this.style.display='none'"></td>
+        <td>${escapeHtml(u.nickname || '')}</td>
+        <td style="font-size:12px;color:#999;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(u.openid || '')}">${escapeHtml(u.openid || '')}</td>
+        <td>${formatDatetime(u.first_login || '')}</td>
+        <td>${formatDatetime(u.last_login || '')}</td>
+      </tr>`;
+    }).join('');
+  }
+  return `
+    <div class="card">
+      <div class="card-title">微信访客列表 <span style="font-size:13px;color:#999;font-weight:400;">（共 ${users.length} 人）</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>头像</th><th>昵称</th><th>openid</th><th>首次访问</th><th>最后访问</th></tr></thead>
+          <tbody>${tbody}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function getVideoNameById(videoId) {
+  if (!videoId) return '默认视频';
+  const v = videos.find(v => v.id === videoId);
+  return v ? v.name : '未知视频';
+}
+
+function buildVideoIdOptions(selectedId) {
+  let html = '<option value=""' + (!selectedId ? ' selected' : '') + '>默认视频</option>';
+  videos.forEach(function(v) {
+    html += '<option value="' + escapeHtml(v.id) + '"' + (selectedId === v.id ? ' selected' : '') + '>' + escapeHtml(v.name) + '</option>';
+  });
+  return html;
+}
+
+function renderInteractionTableCard() {
+  let tbody = '';
+  if (interactions.length === 0) {
+    tbody = `<tr><td colspan="7" class="empty">暂无互动配置</td></tr>`;
+  } else {
+    tbody = interactions.map(item => {
+      if (interactionEditingId === item.id) {
+        return `<tr>
+          <td>
+            <select class="edit-input" id="edit-video-id">
+              ${buildVideoIdOptions(item.video_id)}
+            </select>
+          </td>
+          <td><input class="edit-input" id="edit-trigger-time" type="number" min="0" value="${item.trigger_time}"></td>
+          <td><input class="edit-input" id="edit-duration" type="number" min="1" value="${item.duration}"></td>
+          <td><input class="edit-input" id="edit-keywords" value="${escapeHtml((item.keywords || []).join(', '))}"></td>
+          <td>
+            <select class="edit-input" id="edit-mode">
+              <option value="single" ${item.mode === 'single' ? 'selected' : ''}>单词重复</option>
+              <option value="random" ${item.mode === 'random' ? 'selected' : ''}>随机</option>
+            </select>
+          </td>
+          <td><input class="edit-input" id="edit-frequency" type="number" min="1" max="10" value="${item.frequency}"></td>
+          <td class="td-actions">
+            <button class="btn-link" data-action="save-interaction" data-id="${item.id}">保存</button>
+            <button class="btn-link" data-action="cancel-interaction">取消</button>
+          </td>
+        </tr>`;
+      }
+      return `<tr>
+        <td>${escapeHtml(getVideoNameById(item.video_id))}</td>
+        <td>${item.trigger_time} 秒</td>
+        <td>${item.duration} 秒</td>
+        <td>${escapeHtml((item.keywords || []).join(', '))}</td>
+        <td>${item.mode === 'single' ? '单词重复' : '随机'}</td>
+        <td>${item.frequency} 条/秒</td>
+        <td class="td-actions">
+          <button class="btn-link" data-action="edit-interaction" data-id="${item.id}">编辑</button>
+          <button class="btn-link danger" data-action="delete-interaction" data-id="${item.id}">删除</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+  return `
+    <div class="card">
+      <div class="card-title">互动配置列表</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>关联视频</th><th>触发时间</th><th>持续时长</th><th>关键词</th><th>模式</th><th>频率</th><th>操作</th></tr></thead>
+          <tbody>${tbody}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderInteractionFormCard() {
+  return `
+    <div class="card">
+      <div class="card-title">添加互动</div>
+      <form id="add-interaction-form" class="add-form">
+        <div class="form-group">
+          <label>关联视频</label>
+          <select id="add-video-id" class="form-input">
+            ${buildVideoIdOptions(null)}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>触发时间（秒）</label>
+          <input type="number" id="add-trigger-time" class="form-input" min="0" placeholder="如 30" required>
+        </div>
+        <div class="form-group">
+          <label>持续时长（秒）</label>
+          <input type="number" id="add-duration" class="form-input" min="1" placeholder="如 15" required>
+        </div>
+        <div class="form-group">
+          <label>关键词（逗号分隔）</label>
+          <input type="text" id="add-keywords" class="form-input" placeholder="666, 太厉害了, 学到了" required>
+        </div>
+        <div class="form-group">
+          <label>模式</label>
+          <select id="add-mode" class="form-input" required>
+            <option value="single">单词重复</option>
+            <option value="random" selected>随机</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>频率（条/秒）</label>
+          <input type="number" id="add-frequency" class="form-input" min="1" max="10" value="2" required>
+        </div>
+        <div class="add-form-actions">
+          <button type="submit" class="btn btn-primary">添加互动</button>
+        </div>
+      </form>
+    </div>`;
+}
+
+function bindPanelEvents() {
+  const saveDefault = document.getElementById('save-default-btn');
+  if (saveDefault) saveDefault.addEventListener('click', saveDefaultVideo);
+
+  const addForm = document.getElementById('add-form');
+  if (addForm) addForm.addEventListener('submit', addVideo);
+
+  const addInteractionForm = document.getElementById('add-interaction-form');
+  if (addInteractionForm) addInteractionForm.addEventListener('submit', addInteraction);
+
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      activeTab = this.dataset.tab;
+      editingId = null;
+      interactionEditingId = null;
+      renderPanel();
+    });
+  });
+
+  document.querySelectorAll('[data-action]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const action = this.dataset.action;
+      const id = this.dataset.id;
+      if (action === 'edit') startEdit(id);
+      else if (action === 'save-edit') saveEdit(id);
+      else if (action === 'cancel-edit') cancelEdit();
+      else if (action === 'delete') deleteVideo(id);
+      else if (action === 'edit-interaction') startInteractionEdit(Number(id));
+      else if (action === 'save-interaction') saveInteractionEdit(Number(id));
+      else if (action === 'cancel-interaction') cancelInteractionEdit();
+      else if (action === 'delete-interaction') deleteInteraction(Number(id));
+    });
+  });
+}
+
+function escapeHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+// Init
+render();
+if (isLoggedIn()) loadAll();
+</script>
+</body>
+</html>

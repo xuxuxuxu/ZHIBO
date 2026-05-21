@@ -1,0 +1,6 @@
+*.mp4
+*.ts
+.DS_Store
+__pycache__/
+hls/
+hls-guide/
