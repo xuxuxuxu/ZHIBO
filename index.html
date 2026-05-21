@@ -756,14 +756,14 @@ video::-webkit-media-controls-panel {
 
 <!-- 伪装内容：空白博客（爬虫看到的） -->
 <div id="fake-content">
-  <div style="max-width:600px;margin:40px auto;padding:20px;font-family:sans-serif;">
-    <h1 style="font-size:22px;color:#333;">我的生活日记</h1>
-    <p style="color:#999;font-size:13px;">2026-05-17</p>
-    <p style="color:#555;line-height:1.8;">今天天气不错，出去散了散步。最近在学习一些新的东西，感觉生活越来越充实了。希望大家也能保持积极的心态，每天进步一点点。</p>
-    <p style="color:#555;line-height:1.8;">晚上准备做顿好吃的犒劳一下自己。生活就是要有仪式感嘛～</p>
-    <hr style="border:none;border-top:1px solid #eee;margin:20px 0;">
-    <p style="color:#999;font-size:12px;">&copy; 2026 个人博客</p>
+  <div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#fff;flex-direction:column;font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;">
+    <div style="text-align:center;">
+      <div style="width:36px;height:36px;border:3px solid #f0f0f0;border-top-color:#888;border-radius:50%;animation:fc-spin 0.8s linear infinite;margin:0 auto 16px;"></div>
+      <p style="color:#999;font-size:14px;letter-spacing:1px;">加载中...</p>
+    </div>
+    <div style="position:fixed;bottom:0;left:0;height:2px;background:#888;animation:fc-fill 500ms ease-out forwards;"></div>
   </div>
+  <style>@keyframes fc-spin{to{transform:rotate(360deg)}}@keyframes fc-fill{from{width:0}to{width:100%}}</style>
 </div>
 
 <!-- 真实内容：直播间（验证通过后显示） -->
