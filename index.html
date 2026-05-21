@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<script>
+// Pre-fetch config immediately
+window.__configPromise = fetch((location.port === '9090' ? 'http://localhost:5000' : '') + '/api/config')
+  .then(function(r) { return r.json(); })
+  .catch(function() { return null; });
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>我的博客</title>
@@ -744,8 +750,7 @@ video::-webkit-media-controls-panel {
   }
 }
 </style>
-<script src="https://cdn.bootcdn.net/ajax/libs/hls.js/1.5.7/hls.min.js"></script>
-<script>window.Hls || document.write('<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js"><\/script>')</script>
+<script async src="https://cdn.bootcdn.net/ajax/libs/hls.js/1.5.7/hls.min.js"></script>
 </head>
 <body>
 
@@ -1140,7 +1145,7 @@ video::-webkit-media-controls-panel {
       if (!el) return;
       el.style.display = 'block';
       var now = new Date();
-      var ts = now.getHours()+':'+now.getMinutes()+':'+now.getSeconds();
+      var ts = now.getHours()+':'+now.getMinutes()+':'+now.getSeconds()+'.'+now.getMilliseconds();
       el.innerHTML += '<div>['+ts+'] '+msg+'</div>';
       el.scrollTop = el.scrollHeight;
     }
@@ -1253,6 +1258,18 @@ video::-webkit-media-controls-panel {
             hideLoading(video);
             if (autoplay) { wechatPlay(video); }
           });
+        } else if (isHLS && typeof Hls === 'undefined') {
+          // hls.js not loaded yet (async), wait for it
+          diag('path: waiting for hls.js...');
+          var hlsWaitInterval = setInterval(function() {
+            if (typeof Hls !== 'undefined') {
+              clearInterval(hlsWaitInterval);
+              diag('hls.js loaded, retrying');
+              applyVideoConfig(config, autoplay);
+            }
+          }, 200);
+          setTimeout(function() { clearInterval(hlsWaitInterval); }, 10000);
+          return; // exit early, will retry when hls.js loads
         } else {
           // 回退: 直接播放 MP4
           diag('path: mp4 fallback');
@@ -1322,15 +1339,14 @@ video::-webkit-media-controls-panel {
       }
     }
     
-    fetch(API_BASE + '/api/config')
-      .then(function(r) { return r.json(); })
+    (window.__configPromise || fetch(API_BASE + '/api/config').then(function(r) { return r.json(); }))
       .then(function(config) {
+        if (!config) throw new Error('no config');
         var shouldAutoplay = wechatAutoplayReady || /micromessenger/i.test(navigator.userAgent);
         applyVideoConfig(config, shouldAutoplay);
       })
       .catch(function(err) {
         console.error('Config API error:', err);
-        // API 请求失败时，使用默认视频作为 fallback
         applyVideoConfig({ video_url: DEFAULT_VIDEO_URL, is_default: true, offset_seconds: 0 }, false);
       });
     
